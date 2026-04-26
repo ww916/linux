@@ -1,0 +1,34 @@
+CompileFlags:
+  Compiler: clang
+  Add:
+    - -ferror-limit=0
+    - -Wno-unknown-warning-option
+    - -Wno-unknown-attributes
+  Remove:
+    - -fno-allow-store-data-races
+    - -fconserve-stack
+    - -femit-struct-debug-baseonly
+    - -fno-var-tracking
+    - -fno-var-tracking-assignments
+    - -mstack-protector-guard=*
+    - -mstack-protector-guard-reg=*
+    - -mstack-protector-guard-offset=*
+    - -mbranch-protection=*
+    - -mabi=*
+    - -mgeneral-regs-only
+    - -fno-allow-store-data-races
+    - -mno-fp-ret-in-387
+    - -fno-stack-clash-protection
+    - -fno-strict-overflow
+    - -ftrivial-auto-var-init=*
+    - -fzero-call-used-regs=*
+    - -mrecord-mcount
+    - -fmin-function-alignment=*
+    - -mfunction-return=*
+    - -fpatchable-function-entry=*
+    - -mindirect-branch=*
+    - -mindirect-branch-register
+    - -mpreferred-stack-boundary=*
+    - -fconserve-stack
+    - -fno-canonical-system-headers
+    - -Werror=*

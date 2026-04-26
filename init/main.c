@@ -718,6 +718,7 @@ static noinline void __ref __noreturn rest_init(void)
 	struct task_struct *tsk;
 	int pid;
 
+	pr_notice("ww [rest_init] enter");
 	rcu_scheduler_starting();
 	/*
 	 * We need to spawn init first so that it obtains pid 1, however
@@ -725,6 +726,7 @@ static noinline void __ref __noreturn rest_init(void)
 	 * we schedule it before we create kthreadd, will OOPS.
 	 */
 	pid = user_mode_thread(kernel_init, NULL, CLONE_FS);
+	pr_notice("ww [rest_init] spawned kernel_init pid=%d\n", pid);
 	/*
 	 * Pin init on the boot CPU. Task migration is not properly working
 	 * until sched_init_smp() has been run. It will set the allowed
@@ -738,6 +740,7 @@ static noinline void __ref __noreturn rest_init(void)
 
 	numa_default_policy();
 	pid = kernel_thread(kthreadd, NULL, NULL, CLONE_FS | CLONE_FILES);
+	pr_notice("ww [rest_init] spawned kthreadd pid=%d\n", pid);
 	rcu_read_lock();
 	kthreadd_task = find_task_by_pid_ns(pid, &init_pid_ns);
 	rcu_read_unlock();
@@ -752,11 +755,13 @@ static noinline void __ref __noreturn rest_init(void)
 	system_state = SYSTEM_SCHEDULING;
 
 	complete(&kthreadd_done);
+	pr_notice("ww [rest_init] signaled kthreadd_done\n");
 
 	/*
 	 * The boot idle thread must execute schedule()
 	 * at least once to get things moving:
 	 */
+	pr_notice("ww [rest_init] switching boot cpu to idle loop\n");
 	schedule_preempt_disabled();
 	/* Call into cpu_idle with preempt disabled */
 	cpu_startup_entry(CPUHP_ONLINE);
@@ -1019,6 +1024,8 @@ void start_kernel(void)
 	char *command_line;
 	char *after_dashes;
 
+	pr_notice("ww [start_kernel] enter\n");
+
 	set_task_stack_end_magic(&init_task);
 	smp_setup_processor_id();
 	debug_objects_early_init();
@@ -1037,6 +1044,7 @@ void start_kernel(void)
 	page_address_init();
 	pr_notice("%s", linux_banner);
 	setup_arch(&command_line);
+	pr_notice("ww [start_kernel] arch setup done\n");
 	mm_core_init_early();
 	/* Static keys and static calls are needed by LSMs */
 	jump_label_init();
@@ -1064,6 +1072,7 @@ void start_kernel(void)
 	if (extra_init_args)
 		parse_args("Setting extra init args", extra_init_args,
 			   NULL, 0, -1, -1, NULL, set_init_arg);
+	pr_notice("ww [start_kernel] boot params parsed\n");
 
 	/* Architectural and non-timekeeping rng init, before allocator init */
 	random_init_early(command_line);
@@ -1090,6 +1099,7 @@ void start_kernel(void)
 	 * time - but meanwhile we still have a functioning scheduler.
 	 */
 	sched_init();
+	pr_notice("ww [start_kernel] scheduler initialized\n");
 
 	if (WARN(!irqs_disabled(),
 		 "Interrupts were enabled *very* early, fixing it\n"))
@@ -1146,6 +1156,7 @@ void start_kernel(void)
 
 	early_boot_irqs_disabled = false;
 	local_irq_enable();
+	pr_notice("ww [start_kernel] local irqs enabled\n");
 
 	kmem_cache_init_late();
 
@@ -1155,6 +1166,7 @@ void start_kernel(void)
 	 * this. But we do want output early, in case something goes wrong.
 	 */
 	console_init();
+	pr_notice("ww [start_kernel] console initialized\n");
 	if (panic_later)
 		panic("Too many boot %s vars at `%s'", panic_later,
 		      panic_param);
@@ -1217,6 +1229,7 @@ void start_kernel(void)
 	kcsan_init();
 
 	/* Do the rest non-__init'ed, we're now alive */
+	pr_notice("ww [start_kernel] handoff to rest_init\n");
 	rest_init();
 
 	/*
@@ -1585,6 +1598,9 @@ static int __ref kernel_init(void *unused)
 {
 	int ret;
 
+	pr_notice("ww [kernel_init] enter pid=%d comm=%s\n",
+		  task_pid_nr(current), current->comm);
+
 	/*
 	 * Wait until kthreadd is all set-up.
 	 */
@@ -1616,6 +1632,8 @@ static int __ref kernel_init(void *unused)
 	do_sysctl_args();
 
 	if (ramdisk_execute_command) {
+		pr_notice("ww [kernel_init] try rdinit=%s\n",
+			  ramdisk_execute_command);
 		ret = run_init_process(ramdisk_execute_command);
 		if (!ret)
 			return 0;
@@ -1630,6 +1648,7 @@ static int __ref kernel_init(void *unused)
 	 * trying to recover a really broken machine.
 	 */
 	if (execute_command) {
+		pr_notice("ww [kernel_init] try init=%s\n", execute_command);
 		ret = run_init_process(execute_command);
 		if (!ret)
 			return 0;
@@ -1638,6 +1657,8 @@ static int __ref kernel_init(void *unused)
 	}
 
 	if (CONFIG_DEFAULT_INIT[0] != '\0') {
+		pr_notice("ww [kernel_init] try default init=%s\n",
+			  CONFIG_DEFAULT_INIT);
 		ret = run_init_process(CONFIG_DEFAULT_INIT);
 		if (ret)
 			pr_err("Default init %s failed (error %d)\n",
@@ -1646,6 +1667,7 @@ static int __ref kernel_init(void *unused)
 			return 0;
 	}
 
+	pr_notice("ww [kernel_init] try fallback init paths\n");
 	if (!try_to_run_init_process("/sbin/init") ||
 	    !try_to_run_init_process("/etc/init") ||
 	    !try_to_run_init_process("/bin/init") ||

@@ -1,0 +1,23 @@
+{
+	"name": "Linux kernel (Ubuntu arm64)",
+	"build": {
+		"dockerfile": "Dockerfile",
+		"context": ".."
+	},
+	"workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"ms-vscode.cpptools",
+				"llvm-vs-code-extensions.vscode-clangd"
+			],
+			"settings": {
+				"C_Cpp.default.compileCommands": "${workspaceFolder}/compile_commands.json",
+				"clangd.arguments": [
+					"--background-index",
+					"--compile-commands-dir=${workspaceFolder}"
+				]
+			}
+		}
+	}
+}

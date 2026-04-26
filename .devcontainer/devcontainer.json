@@ -5,6 +5,9 @@
 		"context": ".."
 	},
 	"workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+	"mounts": [
+		"source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh,target=/root/.ssh,type=bind,consistency=cached"
+	],
 	"customizations": {
 		"vscode": {
 			"extensions": [
@@ -13,10 +16,22 @@
 			],
 			"settings": {
 				"C_Cpp.default.compileCommands": "${workspaceFolder}/compile_commands.json",
+				"clangd.path": "/usr/bin/clangd",
 				"clangd.arguments": [
 					"--background-index",
-					"--compile-commands-dir=${workspaceFolder}"
-				]
+					"--compile-commands-dir=${workspaceFolder}",
+					"--query-driver=/usr/bin/gcc",
+					"--header-insertion=never",
+					"--clang-tidy=false",
+					"--limit-results=100"
+				],
+				"C_Cpp.intelliSenseEngine": "disabled",
+				"[c]": {
+					"editor.defaultFoldingRangeProvider": "llvm-vs-code-extensions.vscode-clangd"
+				},
+				"[cpp]": {
+					"editor.defaultFoldingRangeProvider": "llvm-vs-code-extensions.vscode-clangd"
+				}
 			}
 		}
 	}

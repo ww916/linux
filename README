@@ -1,3 +1,36 @@
+Learn Linux Kernel 
+
+Local Development Workflow
+==========================
+
+This repository adds a devcontainer and helper scripts so you can quickly build
+an arm64 kernel and boot it in QEMU for learning.
+
+
+Quick Start 
+-----------------------
+
+1. Clone and enter the branch:
+
+   `git clone --depth=1 --branch=cl/ww/dev-container https://github.com/ww916/linux.git`
+
+
+2. Reopen the folder in the devcontainer (use VSCode/Cursor).
+
+3. (Optional) Generate compile commands for clangd:
+
+   `./dev/gen-compile-commands.sh`
+
+4. Build and boot in QEMU:
+
+   `./dev/build-and-run-qemu.sh`
+
+5. In the QEMU shell, verify:
+
+   `uname -a`
+
+
+
 Linux kernel
 ============
 
